@@ -192,3 +192,218 @@ export const GetSellerResponse = zod.object({
 })
 
 
+/**
+ * @summary Get Pi checkout availability
+ */
+export const GetPiConfigResponse = zod.object({
+  "sandbox": zod.boolean(),
+  "paymentsEnabled": zod.boolean()
+})
+
+
+/**
+ * @summary Get the signed-in user's Pi connection
+ */
+export const GetPiIdentityResponse = zod.object({
+  "linked": zod.boolean(),
+  "username": zod.string().nullable(),
+  "linkedAt": zod.coerce.date().nullable()
+})
+
+
+/**
+ * @summary Verify and link a Pi identity
+ */
+export const linkPiIdentityHeaderXPiAccessTokenMax = 4096;
+
+
+
+export const LinkPiIdentityHeader = zod.object({
+  "X-Pi-Access-Token": zod.string().min(1).max(linkPiIdentityHeaderXPiAccessTokenMax)
+})
+
+export const LinkPiIdentityResponse = zod.object({
+  "linked": zod.boolean(),
+  "username": zod.string().nullable(),
+  "linkedAt": zod.coerce.date().nullable()
+})
+
+
+/**
+ * @summary List the signed-in user's orders
+ */
+export const GetOrdersResponseItem = zod.object({
+  "id": zod.number().int(),
+  "productId": zod.number().int(),
+  "title": zod.string(),
+  "sellerId": zod.string(),
+  "sellerName": zod.string(),
+  "amountPi": zod.number(),
+  "paymentMemo": zod.string(),
+  "status": zod.enum(['pending_payment', 'approved', 'completed', 'cancelled']),
+  "piPaymentId": zod.string().nullable(),
+  "piTxid": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "completedAt": zod.coerce.date().nullable()
+})
+export const GetOrdersResponse = zod.array(GetOrdersResponseItem)
+
+
+/**
+ * @summary Create an order from a current listing
+ */
+
+
+
+export const CreateOrderBody = zod.object({
+  "productId": zod.number().int().min(1)
+})
+
+export const CreateOrderResponse = zod.object({
+  "id": zod.number().int(),
+  "productId": zod.number().int(),
+  "title": zod.string(),
+  "sellerId": zod.string(),
+  "sellerName": zod.string(),
+  "amountPi": zod.number(),
+  "paymentMemo": zod.string(),
+  "status": zod.enum(['pending_payment', 'approved', 'completed', 'cancelled']),
+  "piPaymentId": zod.string().nullable(),
+  "piTxid": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "completedAt": zod.coerce.date().nullable()
+})
+
+
+/**
+ * @summary Recover a Pi payment interrupted before completion
+ */
+export const recoverOrderPaymentBodyPaymentIdMax = 200;
+
+export const recoverOrderPaymentBodyTxidMax = 200;
+
+
+
+export const RecoverOrderPaymentBody = zod.object({
+  "paymentId": zod.string().min(1).max(recoverOrderPaymentBodyPaymentIdMax),
+  "txid": zod.string().min(1).max(recoverOrderPaymentBodyTxidMax)
+})
+
+export const RecoverOrderPaymentResponse = zod.object({
+  "id": zod.number().int(),
+  "productId": zod.number().int(),
+  "title": zod.string(),
+  "sellerId": zod.string(),
+  "sellerName": zod.string(),
+  "amountPi": zod.number(),
+  "paymentMemo": zod.string(),
+  "status": zod.enum(['pending_payment', 'approved', 'completed', 'cancelled']),
+  "piPaymentId": zod.string().nullable(),
+  "piTxid": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "completedAt": zod.coerce.date().nullable()
+})
+
+
+/**
+ * @summary Validate and approve a buyer's Pi payment
+ */
+export const ApproveOrderPaymentParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const approveOrderPaymentBodyPaymentIdMax = 200;
+
+
+
+export const ApproveOrderPaymentBody = zod.object({
+  "paymentId": zod.string().min(1).max(approveOrderPaymentBodyPaymentIdMax)
+})
+
+export const ApproveOrderPaymentResponse = zod.object({
+  "id": zod.number().int(),
+  "productId": zod.number().int(),
+  "title": zod.string(),
+  "sellerId": zod.string(),
+  "sellerName": zod.string(),
+  "amountPi": zod.number(),
+  "paymentMemo": zod.string(),
+  "status": zod.enum(['pending_payment', 'approved', 'completed', 'cancelled']),
+  "piPaymentId": zod.string().nullable(),
+  "piTxid": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "completedAt": zod.coerce.date().nullable()
+})
+
+
+/**
+ * @summary Verify and complete a buyer's Pi payment
+ */
+export const CompleteOrderPaymentParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const completeOrderPaymentBodyPaymentIdMax = 200;
+
+export const completeOrderPaymentBodyTxidMax = 200;
+
+
+
+export const CompleteOrderPaymentBody = zod.object({
+  "paymentId": zod.string().min(1).max(completeOrderPaymentBodyPaymentIdMax),
+  "txid": zod.string().min(1).max(completeOrderPaymentBodyTxidMax)
+})
+
+export const CompleteOrderPaymentResponse = zod.object({
+  "id": zod.number().int(),
+  "productId": zod.number().int(),
+  "title": zod.string(),
+  "sellerId": zod.string(),
+  "sellerName": zod.string(),
+  "amountPi": zod.number(),
+  "paymentMemo": zod.string(),
+  "status": zod.enum(['pending_payment', 'approved', 'completed', 'cancelled']),
+  "piPaymentId": zod.string().nullable(),
+  "piTxid": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "completedAt": zod.coerce.date().nullable()
+})
+
+
+/**
+ * @summary Record cancellation of a Pi payment attempt
+ */
+export const CancelOrderPaymentParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const cancelOrderPaymentBodyPaymentIdMax = 200;
+
+
+
+export const CancelOrderPaymentBody = zod.object({
+  "paymentId": zod.string().min(1).max(cancelOrderPaymentBodyPaymentIdMax)
+})
+
+export const CancelOrderPaymentResponse = zod.object({
+  "id": zod.number().int(),
+  "productId": zod.number().int(),
+  "title": zod.string(),
+  "sellerId": zod.string(),
+  "sellerName": zod.string(),
+  "amountPi": zod.number(),
+  "paymentMemo": zod.string(),
+  "status": zod.enum(['pending_payment', 'approved', 'completed', 'cancelled']),
+  "piPaymentId": zod.string().nullable(),
+  "piTxid": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "completedAt": zod.coerce.date().nullable()
+})
+
+

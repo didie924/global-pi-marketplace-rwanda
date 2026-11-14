@@ -120,6 +120,95 @@ export interface MarketplaceSummary {
   categories: CategoryCount[];
 }
 
+export interface PiConfig {
+  sandbox: boolean;
+  paymentsEnabled: boolean;
+}
+
+export interface PiIdentityStatus {
+  linked: boolean;
+  /** @nullable */
+  username: string | null;
+  /** @nullable */
+  linkedAt: string | null;
+}
+
+export type OrderStatus = typeof OrderStatus[keyof typeof OrderStatus];
+
+
+export const OrderStatus = {
+  pending_payment: 'pending_payment',
+  approved: 'approved',
+  completed: 'completed',
+  cancelled: 'cancelled',
+} as const;
+
+export interface MarketplaceOrder {
+  id: number;
+  productId: number;
+  title: string;
+  sellerId: string;
+  sellerName: string;
+  amountPi: number;
+  paymentMemo: string;
+  status: OrderStatus;
+  /** @nullable */
+  piPaymentId: string | null;
+  /** @nullable */
+  piTxid: string | null;
+  createdAt: string;
+  updatedAt: string;
+  /** @nullable */
+  completedAt: string | null;
+}
+
+export interface OrderInput {
+  /** @minimum 1 */
+  productId: number;
+}
+
+export interface ApproveOrderPaymentInput {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  paymentId: string;
+}
+
+export interface CompleteOrderPaymentInput {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  paymentId: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  txid: string;
+}
+
+export interface RecoverOrderPaymentInput {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  paymentId: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  txid: string;
+}
+
+export interface CancelOrderPaymentInput {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  paymentId: string;
+}
+
 export type GetProductsParams = {
 search?: string;
 category?: ProductCategory;

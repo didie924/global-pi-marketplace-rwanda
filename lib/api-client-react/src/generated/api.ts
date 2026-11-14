@@ -25,11 +25,19 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ApproveOrderPaymentInput,
+  CancelOrderPaymentInput,
+  CompleteOrderPaymentInput,
   GetProductsParams,
   HealthStatus,
+  MarketplaceOrder,
   MarketplaceSummary,
+  OrderInput,
+  PiConfig,
+  PiIdentityStatus,
   Product,
   ProductInput,
+  RecoverOrderPaymentInput,
   SellerProfile
 } from './api.schemas';
 
@@ -660,4 +668,824 @@ export function useGetSeller<TData = Awaited<ReturnType<typeof getSeller>>, TErr
 
 
 
+
+export const getGetPiConfigUrl = () => {
+
+
+
+
+  return `/api/pi/config`
+}
+
+/**
+ * @summary Get Pi checkout availability
+ */
+export const getPiConfig = async ( options?: Parameters<typeof customFetch>[1]): Promise<PiConfig> => {
+
+  return customFetch<PiConfig>(getGetPiConfigUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPiConfigQueryKey = () => {
+    return [
+    `/api/pi/config`
+    ] as const;
+    }
+
+
+export const getGetPiConfigQueryOptions = <TData = Awaited<ReturnType<typeof getPiConfig>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPiConfig>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPiConfigQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPiConfig>>> = ({ signal }) => getPiConfig({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPiConfig>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPiConfigQueryResult = NonNullable<Awaited<ReturnType<typeof getPiConfig>>>
+export type GetPiConfigQueryError = ErrorType<unknown>
+
+
+export function useGetPiConfig<TData = Awaited<ReturnType<typeof getPiConfig>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPiConfig>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPiConfig>>,
+          TError,
+          Awaited<ReturnType<typeof getPiConfig>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPiConfig<TData = Awaited<ReturnType<typeof getPiConfig>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPiConfig>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPiConfig>>,
+          TError,
+          Awaited<ReturnType<typeof getPiConfig>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPiConfig<TData = Awaited<ReturnType<typeof getPiConfig>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPiConfig>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Pi checkout availability
+ */
+
+export function useGetPiConfig<TData = Awaited<ReturnType<typeof getPiConfig>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPiConfig>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPiConfigQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPiIdentityUrl = () => {
+
+
+
+
+  return `/api/pi/identity`
+}
+
+/**
+ * @summary Get the signed-in user's Pi connection
+ */
+export const getPiIdentity = async ( options?: Parameters<typeof customFetch>[1]): Promise<PiIdentityStatus> => {
+
+  return customFetch<PiIdentityStatus>(getGetPiIdentityUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPiIdentityQueryKey = () => {
+    return [
+    `/api/pi/identity`
+    ] as const;
+    }
+
+
+export const getGetPiIdentityQueryOptions = <TData = Awaited<ReturnType<typeof getPiIdentity>>, TError = ErrorType<void>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPiIdentity>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPiIdentityQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPiIdentity>>> = ({ signal }) => getPiIdentity({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPiIdentity>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPiIdentityQueryResult = NonNullable<Awaited<ReturnType<typeof getPiIdentity>>>
+export type GetPiIdentityQueryError = ErrorType<void>
+
+
+export function useGetPiIdentity<TData = Awaited<ReturnType<typeof getPiIdentity>>, TError = ErrorType<void>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPiIdentity>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPiIdentity>>,
+          TError,
+          Awaited<ReturnType<typeof getPiIdentity>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPiIdentity<TData = Awaited<ReturnType<typeof getPiIdentity>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPiIdentity>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPiIdentity>>,
+          TError,
+          Awaited<ReturnType<typeof getPiIdentity>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPiIdentity<TData = Awaited<ReturnType<typeof getPiIdentity>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPiIdentity>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get the signed-in user's Pi connection
+ */
+
+export function useGetPiIdentity<TData = Awaited<ReturnType<typeof getPiIdentity>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPiIdentity>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPiIdentityQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getLinkPiIdentityUrl = () => {
+
+
+
+
+  return `/api/pi/identity`
+}
+
+/**
+ * @summary Verify and link a Pi identity
+ */
+export const linkPiIdentity = async ( options?: Parameters<typeof customFetch>[1]): Promise<PiIdentityStatus> => {
+
+  return customFetch<PiIdentityStatus>(getLinkPiIdentityUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getLinkPiIdentityMutationKey = () => ['linkPiIdentity'] as const;
+
+export const getLinkPiIdentityMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof linkPiIdentity>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof linkPiIdentity>>, TError,void, TContext> => {
+
+const mutationKey = getLinkPiIdentityMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof linkPiIdentity>>, void> = () => {
+
+
+          return  linkPiIdentity(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LinkPiIdentityMutationResult = NonNullable<Awaited<ReturnType<typeof linkPiIdentity>>>
+
+    export type LinkPiIdentityMutationError = ErrorType<void>
+
+
+    /**
+ * @summary Verify and link a Pi identity
+ */
+export const useLinkPiIdentity = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof linkPiIdentity>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof linkPiIdentity>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getLinkPiIdentityMutationOptions(options), queryClient);
+    }
+
+export const getGetOrdersUrl = () => {
+
+
+
+
+  return `/api/orders`
+}
+
+/**
+ * @summary List the signed-in user's orders
+ */
+export const getOrders = async ( options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceOrder[]> => {
+
+  return customFetch<MarketplaceOrder[]>(getGetOrdersUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOrdersQueryKey = () => {
+    return [
+    `/api/orders`
+    ] as const;
+    }
+
+
+export const getGetOrdersQueryOptions = <TData = Awaited<ReturnType<typeof getOrders>>, TError = ErrorType<void>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrders>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOrdersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOrders>>> = ({ signal }) => getOrders({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOrders>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetOrdersQueryResult = NonNullable<Awaited<ReturnType<typeof getOrders>>>
+export type GetOrdersQueryError = ErrorType<void>
+
+
+export function useGetOrders<TData = Awaited<ReturnType<typeof getOrders>>, TError = ErrorType<void>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrders>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOrders>>,
+          TError,
+          Awaited<ReturnType<typeof getOrders>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetOrders<TData = Awaited<ReturnType<typeof getOrders>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrders>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOrders>>,
+          TError,
+          Awaited<ReturnType<typeof getOrders>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetOrders<TData = Awaited<ReturnType<typeof getOrders>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrders>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List the signed-in user's orders
+ */
+
+export function useGetOrders<TData = Awaited<ReturnType<typeof getOrders>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrders>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetOrdersQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateOrderUrl = () => {
+
+
+
+
+  return `/api/orders`
+}
+
+/**
+ * @summary Create an order from a current listing
+ */
+export const createOrder = async (orderInput: OrderInput, options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceOrder> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MarketplaceOrder>(getCreateOrderUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(orderInput)
+  }
+);}
+
+
+
+
+
+export const getCreateOrderMutationKey = () => ['createOrder'] as const;
+
+export const getCreateOrderMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOrder>>, TError,CreateOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createOrder>>, TError,CreateOrderMutationVariables, TContext> => {
+
+const mutationKey = getCreateOrderMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createOrder>>, CreateOrderMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createOrder(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateOrderMutationResult = NonNullable<Awaited<ReturnType<typeof createOrder>>>
+    export type CreateOrderMutationBody = BodyType<OrderInput>
+    export type CreateOrderMutationError = ErrorType<void>
+    export type CreateOrderMutationVariables = {data: BodyType<OrderInput>}
+
+    /**
+ * @summary Create an order from a current listing
+ */
+export const useCreateOrder = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOrder>>, TError,CreateOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createOrder>>,
+        TError,
+        CreateOrderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateOrderMutationOptions(options), queryClient);
+    }
+
+export const getRecoverOrderPaymentUrl = () => {
+
+
+
+
+  return `/api/orders/recover`
+}
+
+/**
+ * @summary Recover a Pi payment interrupted before completion
+ */
+export const recoverOrderPayment = async (recoverOrderPaymentInput: RecoverOrderPaymentInput, options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceOrder> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MarketplaceOrder>(getRecoverOrderPaymentUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(recoverOrderPaymentInput)
+  }
+);}
+
+
+
+
+
+export const getRecoverOrderPaymentMutationKey = () => ['recoverOrderPayment'] as const;
+
+export const getRecoverOrderPaymentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recoverOrderPayment>>, TError,RecoverOrderPaymentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recoverOrderPayment>>, TError,RecoverOrderPaymentMutationVariables, TContext> => {
+
+const mutationKey = getRecoverOrderPaymentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recoverOrderPayment>>, RecoverOrderPaymentMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  recoverOrderPayment(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecoverOrderPaymentMutationResult = NonNullable<Awaited<ReturnType<typeof recoverOrderPayment>>>
+    export type RecoverOrderPaymentMutationBody = BodyType<RecoverOrderPaymentInput>
+    export type RecoverOrderPaymentMutationError = ErrorType<void>
+    export type RecoverOrderPaymentMutationVariables = {data: BodyType<RecoverOrderPaymentInput>}
+
+    /**
+ * @summary Recover a Pi payment interrupted before completion
+ */
+export const useRecoverOrderPayment = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recoverOrderPayment>>, TError,RecoverOrderPaymentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof recoverOrderPayment>>,
+        TError,
+        RecoverOrderPaymentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecoverOrderPaymentMutationOptions(options), queryClient);
+    }
+
+export const getApproveOrderPaymentUrl = (id: number,) => {
+
+
+
+
+  return `/api/orders/${id}/approve`
+}
+
+/**
+ * @summary Validate and approve a buyer's Pi payment
+ */
+export const approveOrderPayment = async (id: number,
+    approveOrderPaymentInput: ApproveOrderPaymentInput, options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceOrder> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MarketplaceOrder>(getApproveOrderPaymentUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(approveOrderPaymentInput)
+  }
+);}
+
+
+
+
+
+export const getApproveOrderPaymentMutationKey = () => ['approveOrderPayment'] as const;
+
+export const getApproveOrderPaymentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveOrderPayment>>, TError,ApproveOrderPaymentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof approveOrderPayment>>, TError,ApproveOrderPaymentMutationVariables, TContext> => {
+
+const mutationKey = getApproveOrderPaymentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof approveOrderPayment>>, ApproveOrderPaymentMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  approveOrderPayment(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApproveOrderPaymentMutationResult = NonNullable<Awaited<ReturnType<typeof approveOrderPayment>>>
+    export type ApproveOrderPaymentMutationBody = BodyType<ApproveOrderPaymentInput>
+    export type ApproveOrderPaymentMutationError = ErrorType<void>
+    export type ApproveOrderPaymentMutationVariables = {id: number;data: BodyType<ApproveOrderPaymentInput>}
+
+    /**
+ * @summary Validate and approve a buyer's Pi payment
+ */
+export const useApproveOrderPayment = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveOrderPayment>>, TError,ApproveOrderPaymentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof approveOrderPayment>>,
+        TError,
+        ApproveOrderPaymentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getApproveOrderPaymentMutationOptions(options), queryClient);
+    }
+
+export const getCompleteOrderPaymentUrl = (id: number,) => {
+
+
+
+
+  return `/api/orders/${id}/complete`
+}
+
+/**
+ * @summary Verify and complete a buyer's Pi payment
+ */
+export const completeOrderPayment = async (id: number,
+    completeOrderPaymentInput: CompleteOrderPaymentInput, options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceOrder> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MarketplaceOrder>(getCompleteOrderPaymentUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(completeOrderPaymentInput)
+  }
+);}
+
+
+
+
+
+export const getCompleteOrderPaymentMutationKey = () => ['completeOrderPayment'] as const;
+
+export const getCompleteOrderPaymentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeOrderPayment>>, TError,CompleteOrderPaymentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof completeOrderPayment>>, TError,CompleteOrderPaymentMutationVariables, TContext> => {
+
+const mutationKey = getCompleteOrderPaymentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof completeOrderPayment>>, CompleteOrderPaymentMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  completeOrderPayment(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CompleteOrderPaymentMutationResult = NonNullable<Awaited<ReturnType<typeof completeOrderPayment>>>
+    export type CompleteOrderPaymentMutationBody = BodyType<CompleteOrderPaymentInput>
+    export type CompleteOrderPaymentMutationError = ErrorType<void>
+    export type CompleteOrderPaymentMutationVariables = {id: number;data: BodyType<CompleteOrderPaymentInput>}
+
+    /**
+ * @summary Verify and complete a buyer's Pi payment
+ */
+export const useCompleteOrderPayment = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeOrderPayment>>, TError,CompleteOrderPaymentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof completeOrderPayment>>,
+        TError,
+        CompleteOrderPaymentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCompleteOrderPaymentMutationOptions(options), queryClient);
+    }
+
+export const getCancelOrderPaymentUrl = (id: number,) => {
+
+
+
+
+  return `/api/orders/${id}/cancel`
+}
+
+/**
+ * @summary Record cancellation of a Pi payment attempt
+ */
+export const cancelOrderPayment = async (id: number,
+    cancelOrderPaymentInput: CancelOrderPaymentInput, options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceOrder> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MarketplaceOrder>(getCancelOrderPaymentUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(cancelOrderPaymentInput)
+  }
+);}
+
+
+
+
+
+export const getCancelOrderPaymentMutationKey = () => ['cancelOrderPayment'] as const;
+
+export const getCancelOrderPaymentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelOrderPayment>>, TError,CancelOrderPaymentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof cancelOrderPayment>>, TError,CancelOrderPaymentMutationVariables, TContext> => {
+
+const mutationKey = getCancelOrderPaymentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelOrderPayment>>, CancelOrderPaymentMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  cancelOrderPayment(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelOrderPaymentMutationResult = NonNullable<Awaited<ReturnType<typeof cancelOrderPayment>>>
+    export type CancelOrderPaymentMutationBody = BodyType<CancelOrderPaymentInput>
+    export type CancelOrderPaymentMutationError = ErrorType<void>
+    export type CancelOrderPaymentMutationVariables = {id: number;data: BodyType<CancelOrderPaymentInput>}
+
+    /**
+ * @summary Record cancellation of a Pi payment attempt
+ */
+export const useCancelOrderPayment = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelOrderPayment>>, TError,CancelOrderPaymentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cancelOrderPayment>>,
+        TError,
+        CancelOrderPaymentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCancelOrderPaymentMutationOptions(options), queryClient);
+    }
 
