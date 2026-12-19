@@ -123,9 +123,10 @@ function SiteHeader() {
         </Link>
         <nav className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
           <Link href="/" onClick={() => setMenuOpen(false)}>Explore</Link>
-          <a href="/#categories" onClick={() => setMenuOpen(false)}>Categories</a>
+          <a href="#categories" onClick={() => setMenuOpen(false)}>Categories</a>
           {isSignedIn && <Link href="/marketplace" onClick={() => setMenuOpen(false)}>My market</Link>}
-          <Link href="/list-product" className="nav-sell" onClick={() => setMenuOpen(false)}><PackagePlus size={16} /> Sell an item</Link>
+          <Link href="/my-products" className="text-button" onClick={() => setMenuOpen(false)}>My Products</Link>
+      <Link href="/list-product" className="nav-sell" onClick={() => setMenuOpen(false)}><PackagePlus size={16} /> Sell an item</Link>
         </nav>
         <div className="nav-account">
           {isSignedIn ? <button className="text-button" onClick={() => signOut({ redirectUrl: basePath || '/' })}>Sign out</button> : <><Link className="text-button" href="/sign-in">Sign in</Link><Link className="small-cta" href="/sign-up">Join free <ArrowRight size={14} /></Link></>}
@@ -169,7 +170,7 @@ function ProductGrid({ products, loading, error, onRetry }: { products?: Product
   if (loading) return <div className="product-grid" aria-label="Loading listings">{[0, 1, 2, 3].map((item) => <div className="product-skeleton" key={item}><div className="skeleton-image" /><div className="skeleton-line" /><div className="skeleton-line short" /><div className="skeleton-line price-skeleton" /></div>)}</div>;
   if (error) return <div className="state-panel"><CircleHelp size={24} /><h3>We couldn’t load the market just now.</h3><p>Your finds are still here. Try again in a moment.</p><button className="button-primary" onClick={onRetry}>Try again</button></div>;
   if (!products?.length) return <div className="state-panel"><Search size={24} /><h3>No listings match this search.</h3><p>Try another phrase or browse a different corner of the market.</p></div>;
-  return <div className="product-grid">{products.map((product) => <ProductCard key={product.id} product={product} />)}</div>;
+  return <div className="product-grid">{(Array.isArray(products) ? products : []).map((product) => <ProductCard key={product.id} product={product} />)}</div>;
 }
 
 function BrowsePage({ portal = false }: { portal?: boolean }) {
@@ -273,6 +274,96 @@ function SellerPage() {
     <section className="market-section profile-listings"><div className="market-heading"><div><div className="section-kicker"><span>01</span> From this seller <span className="kicker-rule" /></div><h2>On the market</h2><p>Browse what {seller.displayName} has shared.</p></div></div>
       {seller.listings.length ? <div className="product-grid">{seller.listings.map((item) => <ProductCard key={item.id} product={item} />)}</div> : <div className="state-panel"><PackagePlus size={24} /><h3>Nothing listed just yet.</h3><p>Check back soon for new finds from {seller.displayName}.</p></div>}
     </section>
+  </main></PageShell>;
+}
+
+
+function MyProductsPage() {
+  const { isLoaded, isSignedIn } = useAuth();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [notice, setNotice] = useState('');
+
+  const loadProducts = async () => {
+    try {
+      const response = await fetch('/api/my/products', { credentials: 'include' });
+      if (!response.ok) throw new Error('Could not load your products.');
+      setProducts(await response.json());
+    } catch {
+      setNotice('Could not load your products. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isSignedIn) void loadProducts();
+  }, [isSignedIn]);
+
+  const editProduct = async (product: Product) => {
+    const title = window.prompt('Product title:', product.title);
+    if (title === null || !title.trim()) return;
+    const description = window.prompt('Description:', product.description);
+    if (description === null) return;
+    const price = window.prompt('Price in Pi:', String(product.pricePi));
+    if (price === null || !Number.isFinite(Number(price)) || Number(price) <= 0) return;
+
+    const response = await fetch(`/api/products/${product.id}`, {
+      method: 'PATCH',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: title.trim(),
+        description: description.trim(),
+        category: product.category,
+        pricePi: Number(price),
+        communityGcvPriceUsd: product.communityGcvPriceUsd,
+        imageUrl: product.imageUrl,
+        location: product.location,
+        condition: product.condition,
+      }),
+    });
+
+    if (!response.ok) {
+      setNotice('Could not update this product.');
+      return;
+    }
+    setNotice('Product updated successfully.');
+    await loadProducts();
+  };
+
+  const deleteProduct = async (product: Product) => {
+    if (!window.confirm(`Delete "${product.title}" permanently?`)) return;
+    const response = await fetch(`/api/products/${product.id}`, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
+    if (!response.ok) {
+      setNotice('Could not delete this product.');
+      return;
+    }
+    setNotice('Product deleted.');
+    await loadProducts();
+  };
+
+  if (!isLoaded || loading) return <PageShell><main className="content-page"><p>Loading your products...</p></main></PageShell>;
+  if (!isSignedIn) return <Redirect to="/sign-in" />;
+
+  return <PageShell><main className="content-page">
+    <h1>My Products</h1>
+    <p>Manage the products you have listed.</p>
+    {notice && <p role="status">{notice}</p>}
+    {products.length === 0
+      ? <div className="state-panel"><h3>No products listed yet.</h3><Link href="/list-product" className="button-primary">Sell an item</Link></div>
+      : <div className="product-grid">{products.map(product =>
+        <article className="product-card" key={product.id}>
+          <ProductCard product={product} />
+          <div className="product-info">
+            <button className="button-primary" onClick={() => void editProduct(product)}>Edit</button>
+            <button className="text-button" onClick={() => void deleteProduct(product)}>Delete</button>
+          </div>
+        </article>
+      )}</div>}
   </main></PageShell>;
 }
 
@@ -402,8 +493,10 @@ function ClerkRoutes() {
       <Route path="/marketplace" component={MarketplacePortal} />
       <Route path="/products/:id" component={DetailPage} />
       <Route path="/sellers/:sellerId" component={SellerPage} />
+      <Route path="/my-products" component={MyProductsPage} />
       <Route path="/list-product" component={ListProductPage} />
       <Route path="/sign-in/*?" component={SignInPage} />
+      <Route path="/sign-up/protect-check" component={SignUpPage} />
       <Route path="/sign-up/*?" component={SignUpPage} />
       <Route component={NotFound} />
     </Switch>

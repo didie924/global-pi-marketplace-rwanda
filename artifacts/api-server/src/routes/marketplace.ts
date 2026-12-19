@@ -279,4 +279,106 @@ router.post("/products", async (req, res, next): Promise<void> => {
   }
 });
 
+
+
+const UpdateProductBody = CreateProductBody.pick({
+  title: true,
+  description: true,
+  category: true,
+  pricePi: true,
+  communityGcvPriceUsd: true,
+  imageUrl: true,
+  location: true,
+  condition: true,
+});
+
+router.get("/my/products", async (req, res, next): Promise<void> => {
+  try {
+    const { userId } = getAuth(req);
+    if (!userId) {
+      res.status(401).json({ error: "Authentication required" });
+      return;
+    }
+
+    const rows = await db
+      .select(joinedProductFields)
+      .from(productsTable)
+      .innerJoin(sellersTable, eq(productsTable.sellerId, sellersTable.id))
+      .where(eq(productsTable.sellerId, userId))
+      .orderBy(desc(productsTable.createdAt));
+
+    res.json(rows.map(toProduct));
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.patch("/products/:id", async (req, res, next): Promise<void> => {
+  try {
+    const { userId } = getAuth(req);
+    if (!userId) {
+      res.status(401).json({ error: "Authentication required" });
+      return;
+    }
+
+    const id = Number(req.params.id);
+    const parsed = UpdateProductBody.safeParse(req.body);
+    if (!Number.isInteger(id) || id < 1 || !parsed.success) {
+      res.status(400).json({ error: "Invalid product details" });
+      return;
+    }
+
+    const [updated] = await db
+      .update(productsTable)
+      .set(parsed.data)
+      .where(and(eq(productsTable.id, id), eq(productsTable.sellerId, userId)))
+      .returning({ id: productsTable.id });
+
+    if (!updated) {
+      res.status(404).json({ error: "Product not found" });
+      return;
+    }
+
+    const [row] = await db
+      .select(joinedProductFields)
+      .from(productsTable)
+      .innerJoin(sellersTable, eq(productsTable.sellerId, sellersTable.id))
+      .where(eq(productsTable.id, id));
+
+    res.json(GetProductResponse.parse(toProduct(row!)));
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.delete("/products/:id", async (req, res, next): Promise<void> => {
+  try {
+    const { userId } = getAuth(req);
+    if (!userId) {
+      res.status(401).json({ error: "Authentication required" });
+      return;
+    }
+
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) {
+      res.status(400).json({ error: "Invalid product ID" });
+      return;
+    }
+
+    const [deleted] = await db
+      .delete(productsTable)
+      .where(and(eq(productsTable.id, id), eq(productsTable.sellerId, userId)))
+      .returning({ id: productsTable.id });
+
+    if (!deleted) {
+      res.status(404).json({ error: "Product not found" });
+      return;
+    }
+
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+});
+
 export default router;
