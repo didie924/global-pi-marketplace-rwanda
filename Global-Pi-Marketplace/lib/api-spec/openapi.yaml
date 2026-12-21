@@ -1,0 +1,641 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API for the Global Pi Marketplace
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: marketplace
+    description: Marketplace listings, sellers, and discovery
+  - name: pi
+    description: Pi identity and sandbox status
+  - name: orders
+    description: Buyer orders and Pi payment lifecycle
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /marketplace/summary:
+    get:
+      operationId: getMarketplaceSummary
+      tags: [marketplace]
+      summary: Get marketplace overview
+      responses:
+        "200":
+          description: Listing and category totals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketplaceSummary"
+  /products:
+    get:
+      operationId: getProducts
+      tags: [marketplace]
+      summary: Search and browse products
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            $ref: "#/components/schemas/ProductCategory"
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [newest, featured]
+            default: featured
+      responses:
+        "200":
+          description: Matching products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+    post:
+      operationId: createProduct
+      tags: [marketplace]
+      summary: Create a marketplace listing
+      security:
+        - ClerkSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+      responses:
+        "201":
+          description: Created listing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "400":
+          description: Invalid listing data
+        "401":
+          description: Sign-in required
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [marketplace]
+      summary: Get product details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Product not found
+  /sellers/{sellerId}:
+    get:
+      operationId: getSeller
+      tags: [marketplace]
+      summary: Get a seller profile and listings
+      parameters:
+        - name: sellerId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Seller profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerProfile"
+        "404":
+          description: Seller not found
+  /pi/config:
+    get:
+      operationId: getPiConfig
+      tags: [pi]
+      summary: Get Pi checkout availability
+      responses:
+        "200":
+          description: Pi SDK environment and server payment configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PiConfig"
+  /pi/identity:
+    get:
+      operationId: getPiIdentity
+      tags: [pi]
+      summary: Get the signed-in user's Pi connection
+      security:
+        - ClerkSession: []
+      responses:
+        "200":
+          description: Pi identity connection state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PiIdentityStatus"
+        "401":
+          description: Sign-in required
+    post:
+      operationId: linkPiIdentity
+      tags: [pi]
+      summary: Verify and link a Pi identity
+      security:
+        - ClerkSession: []
+      parameters:
+        - name: X-Pi-Access-Token
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 4096
+      responses:
+        "200":
+          description: Verified Pi identity linked to the signed-in account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PiIdentityStatus"
+        "401":
+          description: Sign-in required or Pi token is invalid
+        "409":
+          description: Pi identity is linked to a different account
+  /orders:
+    get:
+      operationId: getOrders
+      tags: [orders]
+      summary: List the signed-in user's orders
+      security:
+        - ClerkSession: []
+      responses:
+        "200":
+          description: Orders belonging to the signed-in buyer
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MarketplaceOrder"
+        "401":
+          description: Sign-in required
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Create an order from a current listing
+      security:
+        - ClerkSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Server-priced order created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketplaceOrder"
+        "401":
+          description: Sign-in required
+        "409":
+          description: Pi identity must be connected or listing is not purchasable
+        "503":
+          description: Pi payments are not configured
+  /orders/recover:
+    post:
+      operationId: recoverOrderPayment
+      tags: [orders]
+      summary: Recover a Pi payment interrupted before completion
+      security:
+        - ClerkSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecoverOrderPaymentInput"
+      responses:
+        "200":
+          description: Recovered order state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketplaceOrder"
+        "401":
+          description: Sign-in required
+        "404":
+          description: Matching order not found
+  /orders/{id}/approve:
+    post:
+      operationId: approveOrderPayment
+      tags: [orders]
+      summary: Validate and approve a buyer's Pi payment
+      security:
+        - ClerkSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApproveOrderPaymentInput"
+      responses:
+        "200":
+          description: Approved order state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketplaceOrder"
+        "401":
+          description: Sign-in required
+        "409":
+          description: Pi payment does not match this order
+  /orders/{id}/complete:
+    post:
+      operationId: completeOrderPayment
+      tags: [orders]
+      summary: Verify and complete a buyer's Pi payment
+      security:
+        - ClerkSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompleteOrderPaymentInput"
+      responses:
+        "200":
+          description: Completed order state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketplaceOrder"
+        "401":
+          description: Sign-in required
+        "409":
+          description: Pi transaction is not verified for this order
+  /orders/{id}/cancel:
+    post:
+      operationId: cancelOrderPayment
+      tags: [orders]
+      summary: Record cancellation of a Pi payment attempt
+      security:
+        - ClerkSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancelOrderPaymentInput"
+      responses:
+        "200":
+          description: Updated order state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketplaceOrder"
+        "401":
+          description: Sign-in required
+components:
+  securitySchemes:
+    ClerkSession:
+      type: http
+      scheme: bearer
+      description: Browser requests use the Clerk session cookie.
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+    ProductCategory:
+      type: string
+      enum:
+        - cars
+        - electronics
+        - real-estate
+        - fashion
+        - home-living
+        - sports-outdoors
+        - other
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          $ref: "#/components/schemas/ProductCategory"
+        pricePi:
+          type: number
+        communityGcvPriceUsd:
+          type: ["number", "null"]
+        imageUrl:
+          type: string
+        location:
+          type: string
+        condition:
+          type: ["string", "null"]
+        sellerId:
+          type: string
+        sellerName:
+          type: string
+        sellerCountry:
+          type: string
+        sellerBio:
+          type: ["string", "null"]
+        sellerEmail:
+          type: string
+        isFeatured:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - description
+        - category
+        - pricePi
+        - communityGcvPriceUsd
+        - imageUrl
+        - location
+        - condition
+        - sellerId
+        - sellerName
+        - sellerCountry
+        - sellerBio
+        - sellerEmail
+        - isFeatured
+        - createdAt
+    ProductInput:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 120
+        description:
+          type: string
+          minLength: 10
+          maxLength: 3000
+        category:
+          $ref: "#/components/schemas/ProductCategory"
+        pricePi:
+          type: number
+          exclusiveMinimum: 0
+        communityGcvPriceUsd:
+          type: ["number", "null"]
+          exclusiveMinimum: 0
+        imageUrl:
+          type: string
+          minLength: 1
+          maxLength: 2048
+        location:
+          type: string
+          minLength: 2
+          maxLength: 120
+        condition:
+          type: ["string", "null"]
+          maxLength: 80
+        sellerDisplayName:
+          type: string
+          minLength: 2
+          maxLength: 100
+        sellerCountry:
+          type: string
+          minLength: 2
+          maxLength: 100
+        sellerBio:
+          type: ["string", "null"]
+          maxLength: 500
+        sellerContactEmail:
+          type: string
+          format: email
+          maxLength: 320
+      required:
+        - title
+        - description
+        - category
+        - pricePi
+        - imageUrl
+        - location
+        - sellerDisplayName
+        - sellerCountry
+        - sellerContactEmail
+    SellerProfile:
+      type: object
+      properties:
+        id:
+          type: string
+        displayName:
+          type: string
+        country:
+          type: string
+        bio:
+          type: ["string", "null"]
+        contactEmail:
+          type: string
+        memberSince:
+          type: string
+          format: date-time
+        listingCount:
+          type: integer
+        listings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+      required:
+        - id
+        - displayName
+        - country
+        - bio
+        - contactEmail
+        - memberSince
+        - listingCount
+        - listings
+    CategoryCount:
+      type: object
+      properties:
+        category:
+          $ref: "#/components/schemas/ProductCategory"
+        count:
+          type: integer
+      required: [category, count]
+    MarketplaceSummary:
+      type: object
+      properties:
+        totalListings:
+          type: integer
+        activeSellers:
+          type: integer
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryCount"
+      required: [totalListings, activeSellers, categories]
+    PiConfig:
+      type: object
+      properties:
+        sandbox:
+          type: boolean
+        paymentsEnabled:
+          type: boolean
+      required: [sandbox, paymentsEnabled]
+    PiIdentityStatus:
+      type: object
+      properties:
+        linked:
+          type: boolean
+        username:
+          type: ["string", "null"]
+        linkedAt:
+          type: ["string", "null"]
+          format: date-time
+      required: [linked, username, linkedAt]
+    OrderStatus:
+      type: string
+      enum: [pending_payment, approved, completed, cancelled]
+    MarketplaceOrder:
+      type: object
+      properties:
+        id:
+          type: integer
+        productId:
+          type: integer
+        title:
+          type: string
+        sellerId:
+          type: string
+        sellerName:
+          type: string
+        amountPi:
+          type: number
+        paymentMemo:
+          type: string
+        status:
+          $ref: "#/components/schemas/OrderStatus"
+        piPaymentId:
+          type: ["string", "null"]
+        piTxid:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: ["string", "null"]
+          format: date-time
+      required:
+        - id
+        - productId
+        - title
+        - sellerId
+        - sellerName
+        - amountPi
+        - paymentMemo
+        - status
+        - piPaymentId
+        - piTxid
+        - createdAt
+        - updatedAt
+        - completedAt
+    OrderInput:
+      type: object
+      properties:
+        productId:
+          type: integer
+          minimum: 1
+      required: [productId]
+    ApproveOrderPaymentInput:
+      type: object
+      properties:
+        paymentId:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required: [paymentId]
+    CompleteOrderPaymentInput:
+      type: object
+      properties:
+        paymentId:
+          type: string
+          minLength: 1
+          maxLength: 200
+        txid:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required: [paymentId, txid]
+    RecoverOrderPaymentInput:
+      type: object
+      properties:
+        paymentId:
+          type: string
+          minLength: 1
+          maxLength: 200
+        txid:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required: [paymentId, txid]
+    CancelOrderPaymentInput:
+      type: object
+      properties:
+        paymentId:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required: [paymentId]

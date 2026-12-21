@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "GLOBAL PI MARKETPLACE"
+description = "A mobile-friendly global classifieds marketplace for discovering and listing cars, electronics, real estate, fashion, and more, with Pi prices and optional community GCV reference prices."
+version = "1.0.0"
+id = "artifacts/global-pi-marketplace"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24059
+
+[services.development]
+run = "pnpm --filter @workspace/global-pi-marketplace run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/global-pi-marketplace", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/global-pi-marketplace/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24059"
+BASE_PATH = "/"
