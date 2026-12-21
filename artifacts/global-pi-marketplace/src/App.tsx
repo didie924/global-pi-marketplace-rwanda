@@ -118,7 +118,7 @@ function SiteHeader() {
     <header className="site-header">
       <div className="topline"><span><Globe2 size={13} /> A marketplace without borders</span><span>Discover locally. Connect globally.</span></div>
       <div className="nav-wrap">
-        <Link href="/" className="brand" aria-label="Global Pi Marketplace home">
+        <Link href="/" className="brand" aria-label="Global Pi Marketplace International home">
           <span className="brand-mark">π</span><span className="brand-copy">GLOBAL PI<span>MARKETPLACE</span></span>
         </Link>
         <nav className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
@@ -126,6 +126,9 @@ function SiteHeader() {
           <a href="#categories" onClick={() => setMenuOpen(false)}>Categories</a>
           {isSignedIn && <Link href="/marketplace" onClick={() => setMenuOpen(false)}>My market</Link>}
           <Link href="/my-products" className="text-button" onClick={() => setMenuOpen(false)}>My Products</Link>
+        {isSignedIn && <Link href="/my-profile" className="text-button" onClick={() => setMenuOpen(false)}>Seller Profile</Link>}
+        {isSignedIn && <Link href="/my-orders" className="text-button" onClick={() => setMenuOpen(false)}>My Orders</Link>}
+        {isSignedIn && <Link href="/seller-orders" className="text-button" onClick={() => setMenuOpen(false)}>Seller Orders</Link>}
       <Link href="/list-product" className="nav-sell" onClick={() => setMenuOpen(false)}><PackagePlus size={16} /> Sell an item</Link>
         </nav>
         <div className="nav-account">
@@ -137,13 +140,65 @@ function SiteHeader() {
   );
 }
 
+
+function GpmAiAssistant() {
+  const { isSignedIn } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [input, setInput] = useState("");
+  const [messages, setMessages] = useState<{role:string;text:string}[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  async function send(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const message = input.trim();
+    if (!message || loading) return;
+    if (!isSignedIn) {
+      setMessages(old => [...old, {role:"ai", text:"Please sign in to use GPM AI Assistant."}]);
+      return;
+    }
+    setMessages(old => [...old, {role:"user", text:message}]);
+    setInput("");
+    setLoading(true);
+    try {
+      const r = await fetch("/api/ai/chat", {
+        method:"POST",
+        credentials:"include",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({message})
+      });
+      const d = await r.json();
+      setMessages(old => [...old, {role:"ai",text:r.ok ? d.reply : (d.error || "AI is unavailable. Try again.")}]);
+    } catch {
+      setMessages(old => [...old, {role:"ai",text:"Connection problem. Please try again."}]);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return <div style={{position:"fixed",right:18,bottom:18,zIndex:9999,fontFamily:"inherit"}}>
+    {open && <div style={{width:"min(350px, calc(100vw - 36px))",height:420,background:"#fff",color:"#222",border:"1px solid #ddd",borderRadius:14,boxShadow:"0 5px 25px #0003",display:"flex",flexDirection:"column",overflow:"hidden",marginBottom:10}}>
+      <div style={{padding:14,background:"#246b53",color:"#fff",fontWeight:700}}>GPM AI Assistant</div>
+      <div style={{padding:12,flex:1,overflowY:"auto",fontSize:14}}>
+        {messages.length === 0 && <p>Muraho! Ndi GPM Assistant. Nagufasha iki uyu munsi?</p>}
+        {messages.map((m,i) => <div key={i} style={{padding:9,marginBottom:8,borderRadius:9,background:m.role==="user"?"#e8f2ed":"#f1f1f1",whiteSpace:"pre-wrap"}}><b>{m.role==="user"?"You":"GPM AI"}:</b> {m.text}</div>)}
+        {loading && <p>GPM AI iratekereza...</p>}
+      </div>
+      <form onSubmit={send} style={{display:"flex",gap:6,padding:10,borderTop:"1px solid #ddd"}}>
+        <input value={input} onChange={e=>setInput(e.target.value)} placeholder="Andika ubutumwa..." style={{flex:1,minWidth:0,padding:10,border:"1px solid #ccc",borderRadius:8}} />
+        <button disabled={loading || !input.trim()} type="submit">Send</button>
+      </form>
+    </div>}
+    <button onClick={()=>setOpen(!open)} style={{float:"right",border:0,borderRadius:30,padding:"13px 18px",background:"#246b53",color:"#fff",fontWeight:700,boxShadow:"0 3px 12px #0003",cursor:"pointer"}}>{open?"Close":"✨ GPM AI"}</button>
+  </div>;
+}
+
 function PageShell({ children }: { children: ReactNode }) {
   const [location] = useLocation();
-  return <ErrorBoundary resetKey={location}><div className="app-shell"><SiteHeader />{children}<SiteFooter /></div></ErrorBoundary>;
+  return <ErrorBoundary resetKey={location}><div className="app-shell"><SiteHeader />{children}<GpmAiAssistant /><SiteFooter /></div></ErrorBoundary>;
 }
 
 function SiteFooter() {
-  return <footer className="site-footer"><Link href="/" className="footer-brand"><span className="brand-mark">π</span> GLOBAL PI MARKETPLACE</Link><span>People, places, and good finds — connected by Pi.</span><span className="footer-note">Pi is the asking currency. No checkout or payment processing.</span></footer>;
+  return <footer className="site-footer"><Link href="/" className="footer-brand"><span className="brand-mark">π</span> GLOBAL PI MARKETPLACE INTERNATIONAL</Link><span>People, places, and good finds — connected by Pi.</span><span className="footer-note">Pi is the asking currency. No checkout or payment processing.</span></footer>;
 }
 
 function Price({ product }: { product: Product }) {
@@ -248,7 +303,7 @@ function DetailPage() {
         <h3>About this find</h3><p className="detail-description">{product.description}</p>
         <div className="seller-card">
           <div className="seller-card-top"><span className="seller-avatar">{product.sellerName.slice(0, 1).toUpperCase()}</span><div><Link href={`/sellers/${product.sellerId}`} className="seller-name-link">{product.sellerName} <ArrowUpRight size={14} /></Link><span className="seller-location">{product.sellerCountry} · Community seller</span></div><BadgeCheck className="verified-icon" size={18} /></div>
-          <p>{product.sellerBio || 'A member of the Global Pi Marketplace community.'}</p>
+          <p>{product.sellerBio || 'A member of the Global Pi Marketplace International community.'}</p>
           <a className="button-primary contact-button" href={`mailto:${product.sellerEmail}?subject=${encodeURIComponent(`Question about ${product.title}`)}`}><Mail size={16} /> Contact seller</a>
           <span className="contact-caption">Your email app will open. Coordinate directly with the seller.</span>
         </div>
@@ -365,6 +420,66 @@ function MyProductsPage() {
         </article>
       )}</div>}
   </main></PageShell>;
+}
+
+
+function SellerProfilePage() {
+  const { isLoaded, isSignedIn } = useAuth();
+  const [profile, setProfile] = useState<any>({});
+  const [message, setMessage] = useState("Loading...");
+  useEffect(() => {
+    if (!isSignedIn) return;
+    fetch("/api/my/profile", { credentials: "include" })
+      .then(r => r.json())
+      .then(d => { setProfile(d.profile || {}); setMessage(""); })
+      .catch(() => setMessage("Could not load profile."));
+  }, [isSignedIn]);
+  async function save(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setMessage("Saving...");
+    try {
+      const r = await fetch("/api/my/profile", {
+        method: "PATCH", credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(profile)
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Save failed");
+      setProfile(d.profile || profile);
+      setMessage("Profile saved successfully.");
+    } catch (e) { setMessage(e instanceof Error ? e.message : "Save failed"); }
+  }
+  if (!isLoaded) return <PageShell>Loading...</PageShell>;
+  if (!isSignedIn) return <Redirect to="/sign-in" />;
+  return <PageShell><h2>Seller Profile</h2><form onSubmit={save}>
+    <p><input required placeholder="Display name" value={profile.displayName || ""} onChange={e => setProfile({...profile, displayName:e.target.value})} /></p>
+    <p><input required placeholder="Country" value={profile.country || ""} onChange={e => setProfile({...profile, country:e.target.value})} /></p>
+    <p><input required type="email" placeholder="Contact email" value={profile.contactEmail || ""} onChange={e => setProfile({...profile, contactEmail:e.target.value})} /></p>
+    <p><textarea placeholder="About your shop" value={profile.bio || ""} onChange={e => setProfile({...profile, bio:e.target.value})} /></p>
+    <button type="submit">Save Profile</button>
+  </form><p>{message}</p></PageShell>;
+}
+
+function OrdersPage({ view }: { view: "buyer" | "seller" }) {
+  const { isLoaded, isSignedIn } = useAuth();
+  const [orders, setOrders] = useState<any[]>([]);
+  const [message, setMessage] = useState("Loading orders...");
+  useEffect(() => {
+    if (!isSignedIn) return;
+    fetch(view === "buyer" ? "/api/my/orders" : "/api/seller/orders", { credentials: "include" })
+      .then(r => r.json())
+      .then(d => { setOrders(d.orders || []); setMessage(""); })
+      .catch(() => setMessage("Could not load orders."));
+  }, [isSignedIn, view]);
+  if (!isLoaded) return <PageShell>Loading...</PageShell>;
+  if (!isSignedIn) return <Redirect to="/sign-in" />;
+  return <PageShell><h2>{view === "buyer" ? "My Orders" : "Seller Orders"}</h2>
+    {message && <p>{message}</p>}
+    {orders.map(o => <article key={o.id}><h3>{o.title}</h3>
+      <p>Order #{o.id} · {o.amountPi} Pi · {o.status}</p>
+    </article>)}
+    {!message && orders.length === 0 && <p>No orders yet.</p>}
+  </PageShell>;
 }
 
 function ListProductPage() {
@@ -494,6 +609,9 @@ function ClerkRoutes() {
       <Route path="/products/:id" component={DetailPage} />
       <Route path="/sellers/:sellerId" component={SellerPage} />
       <Route path="/my-products" component={MyProductsPage} />
+  <Route path="/my-profile" component={SellerProfilePage} />
+  <Route path="/my-orders"><OrdersPage view="buyer" /></Route>
+  <Route path="/seller-orders"><OrdersPage view="seller" /></Route>
       <Route path="/list-product" component={ListProductPage} />
       <Route path="/sign-in/*?" component={SignInPage} />
       <Route path="/sign-up/protect-check" component={SignUpPage} />

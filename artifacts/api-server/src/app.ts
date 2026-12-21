@@ -1,3 +1,4 @@
+import path from "node:path";
 import express, { type Express } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
@@ -50,5 +51,12 @@ app.use(
 );
 
 app.use("/api", router);
+
+app.use(express.static(path.resolve(process.cwd(), "artifacts/global-pi-marketplace/dist/public")));
+app.use((req, res, next) => {
+  if (req.method !== "GET" || req.path.startsWith("/api/")) return next();
+  res.sendFile(path.resolve(process.cwd(), "artifacts/global-pi-marketplace/dist/public/index.html"));
+});
+
 
 export default app;

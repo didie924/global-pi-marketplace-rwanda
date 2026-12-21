@@ -10,7 +10,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import { Router, type IRouter } from "express";
-import { db, productsTable, sellersTable } from "@workspace/db";
+import { db, ordersTable, productsTable, sellersTable } from "@workspace/db";
 import {
   CreateProductBody,
   CreateProductResponse,
@@ -379,6 +379,52 @@ router.delete("/products/:id", async (req, res, next): Promise<void> => {
   } catch (error) {
     next(error);
   }
+});
+
+
+router.get("/my/profile", async (req, res): Promise<void> => {
+  const userId = getAuth(req).userId;
+  if (!userId) { res.status(401).json({ error: "Sign in required" }); return; }
+  const [profile] = await db.select().from(sellersTable).where(eq(sellersTable.id, userId));
+  res.json({ profile: profile ?? null });
+});
+
+router.patch("/my/profile", async (req, res): Promise<void> => {
+  const userId = getAuth(req).userId;
+  if (!userId) { res.status(401).json({ error: "Sign in required" }); return; }
+  const b = req.body ?? {};
+  const displayName = typeof b.displayName === "string" ? b.displayName.trim() : "";
+  const country = typeof b.country === "string" ? b.country.trim() : "";
+  const contactEmail = typeof b.contactEmail === "string" ? b.contactEmail.trim() : "";
+  const bio = typeof b.bio === "string" ? b.bio.trim() : "";
+  if (!displayName || !country || !contactEmail || !contactEmail.includes("@")) {
+    res.status(400).json({ error: "Enter name, country and valid email." }); return;
+  }
+  const [profile] = await db.insert(sellersTable).values({
+    id: userId, displayName, country, contactEmail, bio: bio || null,
+  }).onConflictDoUpdate({
+    target: sellersTable.id,
+    set: { displayName, country, contactEmail, bio: bio || null },
+  }).returning();
+  res.json({ profile });
+});
+
+router.get("/my/orders", async (req, res): Promise<void> => {
+  const userId = getAuth(req).userId;
+  if (!userId) { res.status(401).json({ error: "Sign in required" }); return; }
+  const orders = await db.select().from(ordersTable)
+    .where(eq(ordersTable.buyerId, userId))
+    .orderBy(desc(ordersTable.createdAt));
+  res.json({ orders });
+});
+
+router.get("/seller/orders", async (req, res): Promise<void> => {
+  const userId = getAuth(req).userId;
+  if (!userId) { res.status(401).json({ error: "Sign in required" }); return; }
+  const orders = await db.select().from(ordersTable)
+    .where(eq(ordersTable.sellerId, userId))
+    .orderBy(desc(ordersTable.createdAt));
+  res.json({ orders });
 });
 
 export default router;

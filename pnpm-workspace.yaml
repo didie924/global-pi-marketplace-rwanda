@@ -167,4 +167,4 @@ overrides:
 
 allowBuilds:
   '@clerk/shared': true
-  
+  esbuild: true
